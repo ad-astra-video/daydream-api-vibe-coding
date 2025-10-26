@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daydream AI Canvas - Audio-Reactive Streaming</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎨 Daydream AI Canvas</h1>
+      <p class="subtitle">Create stunning AI-generated visuals with audio-reactive streaming</p>
+
+      <div class="grid">
+        <div class="panel">
+          <!-- API Configuration Section -->
+          <div class="section">
+            <h3>🔑 API Configuration</h3>
+            <div class="control">
+              <label>Daydream API Key</label>
+              <input type="password" id="apiKey" placeholder="Enter your daydream.live API key" />
+            </div>
+            
+            <!-- Development CORS Options -->
+            <div class="control" id="corsOptions" style="display: none;">
+              <label>
+                <input type="checkbox" id="corsProxy" onchange="toggleCorsProxy()"> 
+                Use CORS Proxy (for localhost development)
+              </label>
+              <small style="opacity: 0.8; display: block; margin-top: 4px;">
+                ⚠️ Only use for development. Deploy to HTTPS for production.
+              </small>
+              <div id="proxyStatus" style="display: none; margin-top: 8px; padding: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; font-size: 0.8rem;">
+                <span id="proxyInfo">Ready to try multiple CORS proxies</span>
+              </div>
+            </div>
+            
+            <button class="btn primary" onclick="createStream()" id="createBtn">
+              Create AI Stream
+            </button>
+            <button class="btn secondary" onclick="updateParams()" id="updateBtn" disabled>
+              Update Parameters
+            </button>
+            <button class="btn danger" onclick="deleteStream()" id="deleteBtn" disabled>
+              Delete Stream
+            </button>
+            <div id="streamStatus" class="status">Ready to start - Enter your API key</div>
+          </div>
+
+          <!-- Audio Controls Section -->
+          <div class="section">
+            <h3>🎵 Audio Controls</h3>
+            <button class="btn secondary" onclick="toggleMic()" id="micBtn">
+              🎤 Start Microphone
+            </button>
+
+            <div class="control">
+              <label>Audio Reactivity: <span id="reactVal">1.0</span></label>
+              <input type="range" id="reactivity" min="0.1" max="3" step="0.1" value="1" />
+            </div>
+
+            <div class="levels">
+              <h4>Audio Frequency Levels</h4>
+              <div class="level">
+                <span class="level-label">Bass:</span>
+                <div class="level-bar"><div class="level-fill low" id="lowLevel"></div></div>
+                <span class="level-val" id="lowVal">0</span>
+              </div>
+              <div class="level">
+                <span class="level-label">Mid:</span>
+                <div class="level-bar"><div class="level-fill mid" id="midLevel"></div></div>
+                <span class="level-val" id="midVal">0</span>
+              </div>
+              <div class="level">
+                <span class="level-label">High:</span>
+                <div class="level-bar"><div class="level-fill high" id="highLevel"></div></div>
+                <span class="level-val" id="highVal">0</span>
+              </div>
+              <div class="level">
+                <span class="level-label">Overall:</span>
+                <div class="level-bar">
+                  <div class="level-fill overall" id="overallLevel"></div>
+                </div>
+                <span class="level-val" id="overallVal">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Generation Controls Section -->
+          <div class="section">
+            <h3>🤖 AI Generation Controls</h3>
+            <div class="control">
+              <label>Prompt</label>
+              <input type="text" id="prompt" value="vibrant flower blooming in space" placeholder="Describe what you want to generate..." />
+            </div>
+            <div class="control">
+              <label>Negative Prompt</label>
+              <textarea id="negPrompt" placeholder="blurry, low quality, distorted">blurry, low quality, distorted, ugly</textarea>
+            </div>
+            <div class="control">
+              <label>Inference Steps: <span id="stepsVal">20</span></label>
+              <input type="range" id="steps" min="1" max="50" value="20" />
+            </div>
+            <div class="control">
+              <label>Seed (0 for random): <span id="seedVal">42</span></label>
+              <input type="range" id="seed" min="0" max="999999" value="42" />
+            </div>
+          </div>
+
+          <!-- Stream Information -->
+          <div class="section">
+            <h3>📊 Stream Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Stream ID:</label>
+                <span id="streamIdDisplay">Not created</span>
+              </div>
+              <div class="info-item">
+                <label>Status:</label>
+                <span id="streamStatusDisplay">Inactive</span>
+              </div>
+              <div class="info-item">
+                <label>Pipeline:</label>
+                <span>StreamDiffusion Video-to-Video</span>
+              </div>
+            </div>
+            <button class="btn info" onclick="checkStreamStatus()" id="statusBtn" disabled>
+              Check Stream Status
+            </button>
+          </div>
+        </div>
+
+        <div class="video-grid">
+          <div class="video-box">
+            <h3>🎨 Audio-Reactive Canvas</h3>
+            <canvas id="audioCanvas" width="512" height="384"></canvas>
+            <div class="canvas-controls">
+              <button class="btn small" onclick="toggleVisualization()">Toggle Visualization</button>
+              <button class="btn small" onclick="resetCamera()">Reset Camera</button>
+            </div>
+            <div class="status" id="audioStatus">Audio-reactive visualization ready</div>
+          </div>
+
+          <div class="video-box">
+            <h3>🚀 AI Generated Output</h3>
+            <div id="outputContainer">
+              <iframe id="outputFrame" class="output-iframe" style="display: none"></iframe>
+              <div id="outputPlaceholder" class="output-placeholder">
+                <div class="placeholder-content">
+                  <div class="loading-spinner" style="display: none;"></div>
+                  <p>AI stream will appear here once created</p>
+                  <small>Make sure to enter your API key and create a stream</small>
+                </div>
+              </div>
+            </div>
+            <div id="outputStatus" class="status">Waiting for AI stream...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p>Built with ❤️ using <a href="https://daydream.live" target="_blank">Daydream API</a> | 
+        <a href="https://docs.daydream.live" target="_blank">Documentation</a></p>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="audio-engine.js"></script>
+    <script src="daydream-api.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

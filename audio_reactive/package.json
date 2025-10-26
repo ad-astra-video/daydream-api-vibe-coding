@@ -1,0 +1,47 @@
+{
+  "name": "daydream-ai-canvas",
+  "version": "1.0.0",
+  "description": "Interactive audio-reactive canvas with AI-generated streaming using Daydream API",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -c-1 --cors",
+    "dev": "npx live-server --port=8080 --host=localhost --no-browser",
+    "build": "echo 'No build step required - static HTML/CSS/JS'",
+    "test": "echo 'No tests configured'",
+    "preview": "npx http-server . -p 3000 -o"
+  },
+  "keywords": [
+    "daydream",
+    "ai",
+    "audio-reactive",
+    "webrtc",
+    "three.js",
+    "streaming",
+    "canvas",
+    "web-audio"
+  ],
+  "author": "Daydream AI Canvas Team",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/daydream-ai-canvas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/daydream-ai-canvas/issues"
+  },
+  "homepage": "https://github.com/your-username/daydream-ai-canvas#readme",
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ]
+}

@@ -1,0 +1,23 @@
+# Node.js
+node_modules/
+npm-debug.log
+.env # Or other environment-specific configuration files
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/ # Virtual environment directory
+.python-version # If using version managers like pyenv
+
+# Operating System and IDE files (general)
+.DS_Store # macOS
+Thumbs.db # Windows
+.idea/ # IntelliJ IDEA
+.vscode/ # VS Code settings (consider if team-specific settings should be shared)
+
+# Build artifacts and temporary files (general)
+build/
+dist/
+tmp/
+*.log

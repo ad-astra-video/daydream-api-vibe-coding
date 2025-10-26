@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daydream AI Canvas - Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        .test-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        .success { border-left: 4px solid #2ecc71; }
+        .error { border-left: 4px solid #e74c3c; }
+        .warning { border-left: 4px solid #f39c12; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Daydream AI Canvas - System Test</h1>
+    <div id="testResults"></div>
+    
+    <script>
+        const testResults = document.getElementById('testResults');
+        
+        function addTest(name, success, message) {
+            const div = document.createElement('div');
+            div.className = `test-item ${success ? 'success' : 'error'}`;
+            div.innerHTML = `
+                <strong>${success ? '✅' : '❌'} ${name}</strong><br>
+                <small>${message}</small>
+            `;
+            testResults.appendChild(div);
+        }
+        
+        // Test 1: Three.js availability
+        try {
+            if (typeof THREE !== 'undefined') {
+                addTest('Three.js Library', true, 'Three.js is loaded and available');
+            } else {
+                addTest('Three.js Library', false, 'Three.js not found - 3D features will be limited');
+            }
+        } catch (e) {
+            addTest('Three.js Library', false, `Three.js error: ${e.message}`);
+        }
+        
+        // Test 2: Web Audio API
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                addTest('Web Audio API', true, 'Audio processing capabilities available');
+            } else {
+                addTest('Web Audio API', false, 'Web Audio API not supported');
+            }
+        } catch (e) {
+            addTest('Web Audio API', false, `Audio API error: ${e.message}`);
+        }
+        
+        // Test 3: WebRTC Support
+        try {
+            if (typeof RTCPeerConnection !== 'undefined') {
+                addTest('WebRTC Support', true, 'Real-time streaming capabilities available');
+            } else {
+                addTest('WebRTC Support', false, 'WebRTC not supported - streaming will not work');
+            }
+        } catch (e) {
+            addTest('WebRTC Support', false, `WebRTC error: ${e.message}`);
+        }
+        
+        // Test 4: Canvas Support
+        try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                addTest('Canvas 2D', true, '2D canvas rendering available');
+            } else {
+                addTest('Canvas 2D', false, 'Canvas 2D not supported');
+            }
+        } catch (e) {
+            addTest('Canvas 2D', false, `Canvas error: ${e.message}`);
+        }
+        
+        // Test 5: WebGL Support
+        try {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (gl) {
+                addTest('WebGL Support', true, '3D graphics acceleration available');
+            } else {
+                addTest('WebGL Support', false, 'WebGL not supported - will use 2D fallback');
+            }
+        } catch (e) {
+            addTest('WebGL Support', false, `WebGL error: ${e.message}`);
+        }
+        
+        // Test 6: getUserMedia (Camera/Microphone)
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(() => {
+                addTest('Microphone Access', true, 'Microphone permissions available (may need user approval)');
+            })
+            .catch((e) => {
+                if (e.name === 'NotAllowedError') {
+                    addTest('Microphone Access', false, 'Microphone access denied by user');
+                } else if (e.name === 'NotFoundError') {
+                    addTest('Microphone Access', false, 'No microphone device found');
+                } else {
+                    addTest('Microphone Access', false, `Microphone error: ${e.message}`);
+                }
+            });
+        
+        // Test 7: HTTPS Check
+        if (location.protocol === 'https:') {
+            addTest('HTTPS Protocol', true, 'Secure connection - all features available');
+        } else if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            addTest('HTTPS Protocol', true, 'Local development - features should work');
+        } else {
+            addTest('HTTPS Protocol', false, 'HTTP connection - some features may be limited');
+        }
+        
+        // Test 8: Browser Compatibility
+        const userAgent = navigator.userAgent;
+        let browserInfo = 'Unknown browser';
+        let isSupported = false;
+        
+        if (userAgent.includes('Chrome')) {
+            browserInfo = 'Google Chrome - Excellent support';
+            isSupported = true;
+        } else if (userAgent.includes('Firefox')) {
+            browserInfo = 'Mozilla Firefox - Good support';
+            isSupported = true;
+        } else if (userAgent.includes('Safari')) {
+            browserInfo = 'Safari - Limited WebRTC support';
+            isSupported = false;
+        } else if (userAgent.includes('Edge')) {
+            browserInfo = 'Microsoft Edge - Excellent support';
+            isSupported = true;
+        }
+        
+        addTest('Browser Compatibility', isSupported, browserInfo);
+        
+        // Summary
+        setTimeout(() => {
+            const successTests = document.querySelectorAll('.success').length;
+            const totalTests = document.querySelectorAll('.test-item').length;
+            
+            const summary = document.createElement('div');
+            summary.className = 'test-item warning';
+            summary.innerHTML = `
+                <strong>📊 Test Summary</strong><br>
+                <small>${successTests}/${totalTests} tests passed. ${successTests >= 6 ? 'System ready for use!' : 'Some features may be limited.'}</small>
+            `;
+            testResults.appendChild(summary);
+            
+            // Add link to main app
+            const link = document.createElement('div');
+            link.className = 'test-item success';
+            link.innerHTML = `
+                <strong>🚀 Ready to Start</strong><br>
+                <small><a href="index.html" style="color: #4ecdc4;">Launch Daydream AI Canvas</a></small>
+            `;
+            testResults.appendChild(link);
+        }, 1000);
+    </script>
+    
+    <!-- Include Three.js for testing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</body>
+</html>
